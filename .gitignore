@@ -1,0 +1,81 @@
+# General
+.DS_Store
+*.log
+*.pyc
+__pycache__/
+
+# Environment files (keep .env.example for documentation)
+.env
+.env.local
+.env.production
+.env.bak
+.env.*.local
+!.env.example
+
+venv/
+.vscode/
+.idea/
+
+# Node
+node_modules/
+.next/
+pnpm-lock.yaml
+yarn.lock
+npm-debug.log*
+
+# Python
+*.egg-info/
+dist/
+build/
+.venv/
+.python-version
+__pycache__/
+*.sqlite
+*.db
+
+# Docker
+*.pid
+docker-compose.override.yml
+
+# OS / Misc
+Thumbs.db
+*.swp
+
+# Coverage / Test
+.coverage
+.pytest_cache/
+htmlcov/
+coverage.xml
+
+# Local data
+backend/app/data/
+frontend/.next/
+frontend/out/
+
+# Serverless Framework
+.serverless/
+.requirements-cache/
+*.zip
+.requirements.zip
+.requirements/
+
+# Test files
+test_*.sh
+test_*.py
+*_test.py
+
+# Archive
+.archive/
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.backup
+*.old
+
+# Deployment documentation (contains production URLs and sensitive deployment details)
+DEPLOYMENT.md
+
+# Snyk Security Extension - AI Rules (auto-generated)
+.cursor/rules/snyk_rules.mdc
