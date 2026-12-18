@@ -27,15 +27,21 @@ app = FastAPI(
     version="2.0.0"
 )
 
-# CORS middleware - Restrict to frontend only for security
+# CORS origins must be explicit: Starlette's allow_origins does not
+# interpret wildcard subdomains such as https://*.vercel.app.
+default_origins = {
+    "http://localhost:3000",
+    "http://localhost:3001",
+    "https://ai-success-insights.barcai-tech.com",
+}
+configured_origins = {
+    origin.strip().rstrip("/")
+    for origin in os.getenv("CORS_ORIGINS", "").split(",")
+    if origin.strip() and origin.strip() != "*"
+}
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:3000",  # Next.js dev server
-        "http://localhost:3001",  # Alternative port
-        "https://*.vercel.app",   # Vercel preview deployments
-        "https://ai-success-insights.barcai-tech.com",  # Production custom domain
-    ],
+    allow_origins=sorted(default_origins | configured_origins),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
