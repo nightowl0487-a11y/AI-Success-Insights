@@ -22,16 +22,11 @@ export function useAccountDetail(accountId: string) {
   const [loading, setLoading] = useState(true);
   const [generatingInsight, setGeneratingInsight] = useState(false);
 
-  useEffect(() => {
-    loadAccountData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [accountId]);
-
-  async function loadAccountData() {
+  const loadAccountData = useCallback(async () => {
     try {
       const [accountData, metricsData] = await Promise.all([
-        getAccount(parseInt(accountId)),
-        getMetricsHistory(parseInt(accountId)),
+        getAccount(Number(accountId)),
+        getMetricsHistory(Number(accountId)),
       ]);
       setAccount(accountData);
       setMetrics(metricsData);
@@ -40,7 +35,11 @@ export function useAccountDetail(accountId: string) {
     } finally {
       setLoading(false);
     }
-  }
+  }, [accountId]);
+
+  useEffect(() => {
+    void loadAccountData();
+  }, [loadAccountData]);
 
   const generateInsight = useCallback(async () => {
     if (!account) return;
