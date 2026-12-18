@@ -114,6 +114,12 @@ export interface Playbook {
   steps: string[];
 }
 
+export interface PlaybookRecommendation {
+  playbook: Playbook;
+  relevance_score: number;
+  matching_risk_factors: string[];
+}
+
 // API Base URL
 const API_BASE_URL = "/api";
 
@@ -331,8 +337,8 @@ export const api = {
   },
 
   // Get recommended playbooks for an account
-  async getRecommendedPlaybooks(accountId: number): Promise<Playbook[]> {
-    const result = await apiCall<{ account_id: number | null; recommendations: Playbook[] }>(
+  async getRecommendedPlaybooks(accountId: number): Promise<PlaybookRecommendation[]> {
+    const result = await apiCall<{ account_id: number | null; recommendations: PlaybookRecommendation[] }>(
       `/actions/recommend?account_id=${encodeURIComponent(accountId)}`,
       { method: "POST" }
     );
