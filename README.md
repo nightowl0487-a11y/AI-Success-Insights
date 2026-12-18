@@ -133,14 +133,14 @@ See SECURITY_COMPLIANCE.md for the project's security assessment and hardening p
 
 ## Quality checks
 
-Frontend scripts are defined in frontend/package.json:
+Frontend scripts are defined in `frontend/package.json`:
 
     cd frontend
     npm ci
     npm run lint
     npm run build
 
-Backend dependencies are pinned in backend/requirements.txt. Run the API and validate workflows in an isolated local environment before deployment. Automated test coverage and CI status must be confirmed from the current test and workflow configuration.
+Backend dependencies are pinned in `backend/requirements.txt`. GitHub Actions compiles the backend modules, runs frontend lint/build checks, and builds both Docker images on pull requests. The backend currently has no automated pytest suite, so successful syntax and image builds do not replace API integration tests.
 
 ## Roadmap
 
