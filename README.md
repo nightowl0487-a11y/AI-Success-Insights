@@ -23,7 +23,7 @@ AI output depends on a configured provider key and should be reviewed by a human
 
 | Area | Technologies |
 |---|---|
-| Frontend | Next.js 15, React 19, TypeScript |
+| Frontend | Next.js 16.5, React 19.2, TypeScript |
 | UI | Tailwind CSS 4, Radix UI, Recharts, Lucide |
 | Backend | Python 3.12, FastAPI, SQLModel, Pydantic |
 | Data processing | Pandas |
@@ -142,6 +142,8 @@ Run backend unit tests:
     python -m pytest -q tests
 
 The current backend unit tests cover score normalization, high/low health-score boundaries, and deterministic playbook recommendations.
+
+The frontend now uses Next.js 16.5.3, React 19.2.2, ESLint 10.17.0, and a native flat ESLint config. The latest dependency audit reports zero known npm vulnerabilities.
 
 Frontend checks:
 
