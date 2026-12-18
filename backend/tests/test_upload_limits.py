@@ -46,3 +46,18 @@ def test_csv_upload_rejects_non_csv_filename():
         asyncio.run(read_csv_upload(upload))
 
     assert error.value.status_code == 400
+
+
+def test_csv_endpoint_preserves_payload_too_large_status():
+    from app.main import ingest_csv
+
+    upload = make_upload(
+        "accounts.csv",
+        b"name,arr,segment\\n" + (b"x" * MAX_CSV_UPLOAD_BYTES),
+    )
+
+    with pytest.raises(HTTPException) as error:
+        asyncio.run(ingest_csv(upload, db=None))
+
+    assert error.value.status_code == 413
+    assert error.value.detail == "CSV file must be 10 MB or smaller"
