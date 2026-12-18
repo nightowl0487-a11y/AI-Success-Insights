@@ -148,7 +148,7 @@ Backend dependencies are pinned in `backend/requirements.txt`. GitHub Actions co
 - Add strict CSV schema validation, upload limits, and safer error reporting.
 - Add backend tests for scoring boundaries and ingestion edge cases.
 - Add frontend component and end-to-end tests.
-- Add CI for linting, type checking, tests, and production builds.
+- Add backend API tests, frontend component/end-to-end tests, and TypeScript type-checking.
 - Add privacy-safe screenshots and a reproducible demo walkthrough.
 
 ## License
