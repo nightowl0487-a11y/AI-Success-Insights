@@ -86,7 +86,8 @@ jobs:
         run: |
           npm install next@16.5.3 eslint-config-next@16.5.3 eslint@10.17.0 --save-exact
           npm audit fix || true
-          npm update tar || true
+          npm pkg set overrides.tar=8.0.2
+          npm install
           cat > eslint.config.mjs <<'EOF'
           import { defineConfig, globalIgnores } from "eslint/config";
           import nextVitals from "eslint-config-next/core-web-vitals";
