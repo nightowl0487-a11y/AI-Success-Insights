@@ -152,7 +152,7 @@ Frontend checks:
     npm run lint
     npm run build
 
-GitHub Actions has completed the current PR checks successfully: backend syntax checks and unit tests passed (**9 passed, 5 deprecation warnings**); frontend dependency installation, lint, and Next.js production build passed; both backend and frontend Docker image builds passed. The npm audit reported **0 known vulnerabilities**. ESLint reported a non-blocking React effect/state warning, and npm emitted peer-dependency warnings because ESLint 10 is newer than the peer range declared by some Next.js ESLint plugins. API-level integration and frontend end-to-end coverage remain future work.
+GitHub Actions has completed the current PR checks successfully: backend syntax checks and unit tests passed (**9 passed, 7 warnings**); frontend dependency installation, lint, and Next.js production build passed; both backend and frontend Docker image builds passed. The npm audit reported **0 known vulnerabilities**. ESLint reported a non-blocking React effect/state warning, and npm emitted peer-dependency warnings because ESLint 10 is newer than the peer range declared by some Next.js ESLint plugins. API-level integration and frontend end-to-end coverage remain future work.
 
 ## Roadmap
 
