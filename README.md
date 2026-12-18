@@ -152,7 +152,7 @@ Frontend checks:
     npm run lint
     npm run build
 
-GitHub Actions runs backend unit tests and syntax checks, frontend lint/build checks, and backend/frontend Docker image builds on pull requests. API-level integration and frontend end-to-end coverage remain future work.
+A GitHub Actions workflow is included in this branch for backend unit tests and syntax checks, frontend lint/build checks, and backend/frontend Docker image builds. The workflow is not yet present on `main`, so it cannot validate this PR until it is merged into the default branch; no CI result is claimed here. API-level integration and frontend end-to-end coverage remain future work.
 
 ## Roadmap
 
