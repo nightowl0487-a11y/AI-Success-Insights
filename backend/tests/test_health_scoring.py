@@ -21,6 +21,7 @@ def make_account(**overrides):
         "expansion_oppty_dollar": 500.0,
         "arr": 1000.0,
         "renewal_date": None,
+        "daily_metrics": [],
     }
     values.update(overrides)
     return SimpleNamespace(**values)
@@ -67,6 +68,55 @@ def test_low_health_account_scores_red_and_penalizes_risk_signals():
     assert 0 <= score < 50
     assert label == "Red"
     assert any(factor.factor == "Renewal risk: low adoption" for factor in factors)
+
+
+def test_average_session_score_uses_recent_daily_metrics_not_active_user_proxy():
+    low_session = make_account(
+        active_users=1000,
+        daily_metrics=[
+            SimpleNamespace(date=date.today() - timedelta(days=2), avg_session_min=5.0),
+            SimpleNamespace(date=date.today() - timedelta(days=1), avg_session_min=5.0),
+        ],
+    )
+    high_session = make_account(
+        active_users=1,
+        daily_metrics=[
+            SimpleNamespace(date=date.today() - timedelta(days=2), avg_session_min=40.0),
+            SimpleNamespace(date=date.today() - timedelta(days=1), avg_session_min=40.0),
+        ],
+    )
+
+    low_score, _, _ = calculate_health_score(low_session)
+    high_score, _, _ = calculate_health_score(high_session)
+
+    # Session metrics, not active user counts, determine this 10-point component.
+    assert round(high_score - low_score, 5) == 10.0
+
+
+def test_average_session_score_ignores_metrics_older_than_30_days():
+    account_without_metrics = make_account(daily_metrics=[])
+    account_with_only_stale_metrics = make_account(
+        daily_metrics=[
+            SimpleNamespace(
+                date=date.today() - timedelta(days=31),
+                avg_session_min=40.0,
+            )
+        ]
+    )
+
+    score_without_metrics, _, _ = calculate_health_score(account_without_metrics)
+    score_with_stale_metrics, _, _ = calculate_health_score(account_with_only_stale_metrics)
+
+    assert score_with_stale_metrics == score_without_metrics
+
+
+def test_missing_recent_session_metrics_receive_neutral_score():
+    account = make_account(daily_metrics=[])
+
+    score, _, _ = calculate_health_score(account)
+
+    # Neutral 5/10 session component keeps the baseline deterministic.
+    assert score == 105.0
 
 
 def test_playbook_catalog_and_risk_matching_are_deterministic():
