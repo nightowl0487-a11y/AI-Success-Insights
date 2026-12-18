@@ -46,7 +46,7 @@ Do not upload confidential customer data, personal data, credentials, or regulat
 1. Implement server-enforced authentication and authorization.
 2. Add tenant ownership to every account, metric, upload, insight, and related database query; enforce it in the backend.
 3. Add database migrations and a production database configuration with backups and restore testing.
-4. Apply upload size limits, content validation, request timeouts, rate limiting, and abuse controls.
+4. Keep the 10 MB CSV application limit aligned with reverse-proxy request-body limits; add strict CSV schema/content validation, request timeouts, rate limiting, and abuse controls.
 5. Add structured logs, audit trails, monitoring, alerting, and a documented incident-response process.
 6. Review AI prompt-injection exposure, sensitive-data handling, retention, and output validation.
 7. Configure production secrets and TLS at the hosting layer; verify CORS against the actual deployed frontend origins.
