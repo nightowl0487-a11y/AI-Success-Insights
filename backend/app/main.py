@@ -261,6 +261,8 @@ async def ingest_csv(
             errors=errors
         )
     
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=400, detail=f"Error processing CSV: {str(e)}")
 
