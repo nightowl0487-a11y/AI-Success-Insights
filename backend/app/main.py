@@ -66,6 +66,11 @@ async def root():
         "buckets": "Green (≥75), Amber (50-74), Red (<50)"
     }
 
+@app.get("/health")
+async def health():
+    """Lightweight health endpoint used by the frontend API client."""
+    return {"status": "healthy", "version": app.version}
+
 
 # ==================== CSV INGESTION ====================
 
