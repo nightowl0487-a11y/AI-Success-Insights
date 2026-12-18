@@ -22,7 +22,8 @@ jobs:
       - name: Compile backend modules
         run: python -m compileall -q backend/app
       - name: Run backend unit tests
-        run: python -m pytest -q backend/tests backend/lambda_handler.py
+        working-directory: backend
+        run: python -m pytest -q tests backend/lambda_handler.py
 
   frontend:
     name: Frontend lint and build
