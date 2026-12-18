@@ -37,7 +37,7 @@ AI output depends on a configured provider key and should be reviewed by a human
       |
       v
     Next.js application
-      | Server-side actions / API integration
+      | Same-origin API proxy (Next.js rewrites)
       v
     FastAPI service
       ├── CSV ingestion and validation
@@ -49,7 +49,7 @@ AI output depends on a configured provider key and should be reviewed by a human
              v
          SQLModel database
 
-The frontend and backend are separate applications. The supplied Compose setup exposes the frontend on port 3000 and backend on port 8000.
+The browser calls the Next.js same-origin /api path; Next.js rewrites proxy requests to FastAPI. This avoids exposing the Docker-only backend hostname to the browser. The supplied Compose setup exposes the frontend on port 3000 and backend on port 8000.
 
 ## Repository layout
 
@@ -83,7 +83,7 @@ Create a local .env file at the repository root:
 
     OPENAI_API_KEY=
 
-The supplied Compose configuration uses SQLite by default. The OpenAI key is optional for AI-assisted insights. Never commit real credentials.
+The supplied Compose configuration uses SQLite by default. The OpenAI key is optional for AI-assisted insights. Never commit real credentials. The frontend's Docker build configures the server-side API proxy to reach the Compose backend service; the browser uses the same-origin /api route.
 
 Start the application:
 
