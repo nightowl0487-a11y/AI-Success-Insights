@@ -4,6 +4,9 @@ import io
 import pytest
 from fastapi import HTTPException
 from starlette.datastructures import UploadFile
+from fastapi.testclient import TestClient
+from sqlmodel import SQLModel, Session, create_engine, select
+from sqlalchemy.pool import StaticPool
 
 from app.main import MAX_CSV_UPLOAD_BYTES, read_csv_upload
 
@@ -73,3 +76,53 @@ def test_mock_data_endpoint_is_disabled_by_default(monkeypatch):
 
     assert error.value.status_code == 404
     assert error.value.detail == "Not found"
+
+
+
+def test_csv_account_changes_roll_back_when_snapshot_fails(monkeypatch):
+    from app import main, models
+    from app.database import get_db
+
+    test_engine = create_engine(
+        "sqlite://",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    SQLModel.metadata.create_all(test_engine)
+
+    def override_get_db():
+        with Session(test_engine) as session:
+            yield session
+
+    def fail_snapshot(*args, **kwargs):
+        raise RuntimeError("simulated snapshot failure")
+
+    monkeypatch.setattr(main.health_scoring, "save_health_snapshot", fail_snapshot)
+    main.app.dependency_overrides[get_db] = override_get_db
+
+    try:
+        with TestClient(main.app) as client:
+            response = client.post(
+                "/ingest/csv",
+                files={
+                    "file": (
+                        "accounts.csv",
+                        b"name,arr,segment,date,logins\\nAcme,1000,SMB,2026-01-01,5\\n",
+                        "text/csv",
+                    )
+                },
+            )
+
+        assert response.status_code == 200
+        payload = response.json()
+        assert payload["accounts_created"] == 0
+        assert payload["accounts_updated"] == 0
+        assert payload["metrics_created"] == 0
+        assert len(payload["errors"]) == 1
+
+        with Session(test_engine) as session:
+            assert session.exec(select(models.Account)).all() == []
+            assert session.exec(select(models.AccountMetricsDaily)).all() == []
+    finally:
+        main.app.dependency_overrides.pop(get_db, None)
+        test_engine.dispose()
