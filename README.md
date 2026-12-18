@@ -122,7 +122,7 @@ This README intentionally makes no benchmark-accuracy, hallucination-reduction, 
 
 ## Security and production limitations
 
-The current project documentation identifies these limitations:
+CSV ingestion rejects files larger than 10 MB (HTTP 413). The application-level limit should also be matched by the reverse proxy or hosting platform's request-body limit. The current project documentation identifies these limitations:
 
 - No authentication or authorization boundary.
 - Shared data environment; uploads and changes may be visible to other users of the same deployment.
@@ -141,7 +141,7 @@ Run backend unit tests:
     pip install -r requirements-dev.txt
     python -m pytest -q tests
 
-The current backend unit tests cover score normalization, high/low health-score boundaries, and deterministic playbook recommendations.
+The current backend unit tests cover score normalization, health-score boundaries, deterministic playbook recommendations, and CSV upload size/filename validation.
 
 The frontend now uses Next.js 16.5.3, React 19.2.2, ESLint 10.17.0, and a native flat ESLint config. The latest dependency audit reports zero known npm vulnerabilities.
 
@@ -152,12 +152,12 @@ Frontend checks:
     npm run lint
     npm run build
 
-GitHub Actions has completed the current PR checks successfully: backend syntax checks and unit tests passed (**4 passed, 5 deprecation warnings**); frontend dependency installation, lint, and Next.js production build passed; both backend and frontend Docker image builds passed. The npm audit reported **0 known vulnerabilities**. ESLint reported a non-blocking React effect/state warning, and npm emitted peer-dependency warnings because ESLint 10 is newer than the peer range declared by some Next.js ESLint plugins. API-level integration and frontend end-to-end coverage remain future work.
+GitHub Actions has completed the current PR checks successfully: backend syntax checks and unit tests passed (**8 passed, 5 deprecation warnings**); frontend dependency installation, lint, and Next.js production build passed; both backend and frontend Docker image builds passed. The npm audit reported **0 known vulnerabilities**. ESLint reported a non-blocking React effect/state warning, and npm emitted peer-dependency warnings because ESLint 10 is newer than the peer range declared by some Next.js ESLint plugins. API-level integration and frontend end-to-end coverage remain future work.
 
 ## Roadmap
 
 - Add authentication, authorization, and account-level tenant isolation.
-- Add strict CSV schema validation, upload limits, and safer error reporting.
+- Expand CSV schema validation, verify upload limits at the hosting layer, and improve safer error reporting.
 - Expand backend tests to cover CSV ingestion, persistence, and API edge cases.
 - Add frontend component and end-to-end tests, plus TypeScript type-checking.
 - Add privacy-safe screenshots and a reproducible demo walkthrough.
