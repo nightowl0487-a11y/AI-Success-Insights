@@ -126,3 +126,68 @@ def test_csv_account_changes_roll_back_when_snapshot_fails(monkeypatch):
     finally:
         main.app.dependency_overrides.pop(get_db, None)
         test_engine.dispose()
+
+
+def test_csv_account_failure_does_not_block_later_accounts(monkeypatch):
+    from app import main, models
+    from app.database import get_db
+
+    test_engine = create_engine(
+        "sqlite://",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    SQLModel.metadata.create_all(test_engine)
+
+    def override_get_db():
+        with Session(test_engine) as session:
+            yield session
+
+    save_snapshot = main.health_scoring.save_health_snapshot
+
+    def fail_one_account(session, account, **kwargs):
+        if account.name == "Broken":
+            raise RuntimeError("simulated account-specific snapshot failure")
+        return save_snapshot(session, account, **kwargs)
+
+    monkeypatch.setattr(main.health_scoring, "save_health_snapshot", fail_one_account)
+    main.app.dependency_overrides[get_db] = override_get_db
+
+    try:
+        with TestClient(main.app) as client:
+            response = client.post(
+                "/ingest/csv",
+                files={
+                    "file": (
+                        "accounts.csv",
+                        (
+                            b"name,arr,segment,date,logins\\n"
+                            b"Broken,1000,SMB,2026-01-01,5\\n"
+                            b"Healthy,2000,Enterprise,2026-01-01,8\\n"
+                        ),
+                        "text/csv",
+                    )
+                },
+            )
+
+        assert response.status_code == 200
+        payload = response.json()
+        assert payload["accounts_created"] == 1
+        assert payload["accounts_updated"] == 0
+        assert payload["metrics_created"] == 1
+        assert len(payload["errors"]) == 1
+        assert "Broken" in payload["errors"][0]
+
+        with Session(test_engine) as session:
+            accounts = session.exec(select(models.Account)).all()
+            metrics = session.exec(select(models.AccountMetricsDaily)).all()
+            snapshots = session.exec(select(models.HealthSnapshot)).all()
+
+            assert [account.name for account in accounts] == ["Healthy"]
+            assert len(metrics) == 1
+            assert metrics[0].account_id == accounts[0].id
+            assert len(snapshots) == 1
+            assert snapshots[0].account_id == accounts[0].id
+    finally:
+        main.app.dependency_overrides.pop(get_db, None)
+        test_engine.dispose()
