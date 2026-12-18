@@ -83,7 +83,7 @@ Create a local .env file at the repository root:
 
     OPENAI_API_KEY=
 
-The supplied Compose configuration uses SQLite by default. The OpenAI key is optional for AI-assisted insights. Never commit real credentials. The frontend's Docker build configures the server-side API proxy to reach the Compose backend service; the browser uses the same-origin /api route.
+The supplied Compose configuration uses SQLite by default. The OpenAI key is optional for AI-assisted insights. Never commit real credentials. For running the frontend directly with `npm run dev`, create `frontend/.env.local` from `frontend/.env.example` and set `BACKEND_API_URL=http://127.0.0.1:8000`. Docker Compose supplies `BACKEND_API_URL=http://backend:8000` to the frontend build and runtime.
 
 Start the application:
 
