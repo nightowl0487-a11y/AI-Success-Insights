@@ -18,7 +18,7 @@ def make_upload(filename: str, content: bytes) -> UploadFile:
 def test_csv_upload_rejects_payload_over_10_mib():
     upload = make_upload(
         "accounts.csv",
-        b"name,arr,segment\\n" + (b"x" * MAX_CSV_UPLOAD_BYTES),
+        b"name,arr,segment\n" + (b"x" * MAX_CSV_UPLOAD_BYTES),
     )
 
     with pytest.raises(HTTPException) as error:
@@ -36,14 +36,14 @@ def test_csv_upload_accepts_file_at_size_limit():
 
 
 def test_csv_upload_extension_check_is_case_insensitive():
-    content = b"name,arr,segment\\n"
+    content = b"name,arr,segment\n"
     upload = make_upload("ACCOUNTS.CSV", content)
 
     assert asyncio.run(read_csv_upload(upload)) == content
 
 
 def test_csv_upload_rejects_non_csv_filename():
-    upload = make_upload("accounts.txt", b"name,arr,segment\\n")
+    upload = make_upload("accounts.txt", b"name,arr,segment\n")
 
     with pytest.raises(HTTPException) as error:
         asyncio.run(read_csv_upload(upload))
@@ -56,7 +56,7 @@ def test_csv_endpoint_preserves_payload_too_large_status():
 
     upload = make_upload(
         "accounts.csv",
-        b"name,arr,segment\\n" + (b"x" * MAX_CSV_UPLOAD_BYTES),
+        b"name,arr,segment\n" + (b"x" * MAX_CSV_UPLOAD_BYTES),
     )
 
     with pytest.raises(HTTPException) as error:
@@ -107,7 +107,7 @@ def test_csv_account_changes_roll_back_when_snapshot_fails(monkeypatch):
                 files={
                     "file": (
                         "accounts.csv",
-                        b"name,arr,segment,date,logins\\nAcme,1000,SMB,2026-01-01,5\\n",
+                        b"name,arr,segment,date,logins\nAcme,1000,SMB,2026-01-01,5\n",
                         "text/csv",
                     )
                 },
