@@ -26,6 +26,12 @@ export interface Playbook {
   steps: string[];
 }
 
+export interface PlaybookRecommendation {
+  playbook: Playbook;
+  relevance_score: number;
+  matching_risk_factors: string[];
+}
+
 /**
  * Get all available playbooks
  *
@@ -66,7 +72,7 @@ export async function getPlaybooks(): Promise<Playbook[]> {
  */
 export async function getRecommendedPlaybooks(
   accountId: number
-): Promise<Playbook[]> {
+): Promise<PlaybookRecommendation[]> {
   try {
     // TODO: Add authentication check
     // const session = await auth();
