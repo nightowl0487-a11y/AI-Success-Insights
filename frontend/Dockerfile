@@ -19,6 +19,10 @@ COPY . .
 # Set environment variables for build
 ENV NEXT_TELEMETRY_DISABLED=1
 
+# The Next.js server proxies browser API calls to the backend service.
+ARG BACKEND_API_URL=http://127.0.0.1:8000
+ENV BACKEND_API_URL=$BACKEND_API_URL
+
 # Build the application
 RUN npm run build
 
