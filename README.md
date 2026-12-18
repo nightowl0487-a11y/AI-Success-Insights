@@ -126,6 +126,7 @@ CSV ingestion rejects files larger than 10 MB (HTTP 413). The application-level 
 
 - No authentication or authorization boundary.
 - Shared data environment; uploads and changes may be visible to other users of the same deployment.
+- The destructive `/ingest/generate-mock` endpoint is disabled by default. Only isolated demo deployments should explicitly set `ENABLE_DEMO_DATA_ENDPOINT=true`; never enable it on a deployment containing real customer data.
 - No tenant isolation suitable for confidential customer data.
 - Production hardening remains necessary, including rate limiting, monitoring, audit logging, security headers, and LLM input/output safeguards.
 
