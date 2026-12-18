@@ -30,6 +30,7 @@ app = FastAPI(
 
 # Bound memory and parsing work for user-supplied CSV imports.
 MAX_CSV_UPLOAD_BYTES = 10 * 1024 * 1024
+ENABLE_DEMO_DATA_ENDPOINT = os.getenv("ENABLE_DEMO_DATA_ENDPOINT", "false").strip().lower() == "true"
 
 
 async def read_csv_upload(file: UploadFile) -> bytes:
@@ -276,6 +277,9 @@ async def generate_mock_data(
     Generate random mock account data for testing and demos.
     Clears all existing data and creates fresh sample accounts with health metrics and daily data.
     """
+    if not ENABLE_DEMO_DATA_ENDPOINT:
+        raise HTTPException(status_code=404, detail="Not found")
+
     import random
     from datetime import date, timedelta
     
