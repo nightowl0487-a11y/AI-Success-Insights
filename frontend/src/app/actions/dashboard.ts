@@ -102,35 +102,57 @@ export async function getAccounts(params?: {
   health_bucket?: string;
 }) {
   try {
-    const queryParams = new URLSearchParams();
-    if (params?.skip !== undefined)
-      queryParams.append("skip", params.skip.toString());
-    if (params?.limit !== undefined)
-      queryParams.append("limit", params.limit.toString());
-    if (params?.segment) queryParams.append("segment", params.segment);
-    if (params?.health_bucket)
-      queryParams.append("health_bucket", params.health_bucket);
+    // The FastAPI endpoint uses page/page_size (max 100), not skip/limit.
+    // Fetch subsequent pages when the caller asks for more than one page.
+    const requestedLimit = Math.max(1, params?.limit ?? 100);
+    const pageSize = Math.min(requestedLimit, 100);
+    const requestedSkip = Math.max(0, params?.skip ?? 0);
+    let page = Math.floor(requestedSkip / pageSize) + 1;
+    const offsetInFirstPage = requestedSkip % pageSize;
+    let total = 0;
+    const accounts: unknown[] = [];
 
-    const url = `${BACKEND_API_URL}/accounts${
-      queryParams.toString() ? "?" + queryParams.toString() : ""
-    }`;
+    while (accounts.length < requestedLimit) {
+      const queryParams = new URLSearchParams({
+        page: page.toString(),
+        page_size: pageSize.toString(),
+      });
+      if (params?.segment) queryParams.set("segment", params.segment);
+      if (params?.health_bucket) queryParams.set("bucket", params.health_bucket);
 
-    const response = await fetch(url, {
-      headers: {
-        "Content-Type": "application/json",
-      },
-      // Cache for 30 seconds (accounts change frequently)
-      next: { revalidate: 30 },
-    });
+      const response = await fetch(
+        `${BACKEND_API_URL}/accounts?${queryParams.toString()}`,
+        {
+          headers: { "Content-Type": "application/json" },
+          next: { revalidate: 30 },
+        }
+      );
 
-    if (!response.ok) {
-      const error = await response
-        .json()
-        .catch(() => ({ detail: "Unknown error" }));
-      throw new Error(error.detail || "Failed to fetch accounts");
+      if (!response.ok) {
+        const error = await response
+          .json()
+          .catch(() => ({ detail: "Unknown error" }));
+        throw new Error(error.detail || "Failed to fetch accounts");
+      }
+
+      const result = await response.json();
+      total = result.total;
+      const pageAccounts = Array.isArray(result.accounts) ? result.accounts : [];
+      accounts.push(...(page === Math.floor(requestedSkip / pageSize) + 1
+        ? pageAccounts.slice(offsetInFirstPage)
+        : pageAccounts));
+
+      if (
+        pageAccounts.length === 0 ||
+        page * pageSize >= total ||
+        accounts.length >= requestedLimit
+      ) {
+        break;
+      }
+      page += 1;
     }
 
-    return await response.json();
+    return { accounts: accounts.slice(0, requestedLimit), total };
   } catch (error) {
     console.error("Accounts fetch error:", error);
     throw new Error(
