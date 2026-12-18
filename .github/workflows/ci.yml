@@ -86,6 +86,8 @@ jobs:
           npm install next@15.5.31 eslint-config-next@15.5.31 --save-exact
           npm audit fix || true
       - name: Verify dependency update
+        env:
+          BACKEND_API_URL: http://127.0.0.1:8000
         run: |
           npm audit --json > npm-audit.json || true
           node -e "const report = require('./npm-audit.json'); console.log(JSON.stringify(report.metadata?.vulnerabilities || {})); for (const [name, item] of Object.entries(report.vulnerabilities || {})) console.log(JSON.stringify({name, severity: item.severity, range: item.range, fixAvailable: item.fixAvailable}));"
