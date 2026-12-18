@@ -28,12 +28,15 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
       target: runner
+      args:
+        BACKEND_API_URL: http://backend:8000
     container_name: ai-success-insights-frontend
     ports:
       - "3000:3000"
     environment:
-      - NEXT_PUBLIC_API_URL=http://backend:8000
       - NODE_ENV=production
+      # Required by Next.js server actions at runtime (not only during build).
+      - BACKEND_API_URL=http://backend:8000
     depends_on:
       backend:
         condition: service_healthy

@@ -4,6 +4,7 @@ FastAPI + SQLModel + explainable health scoring
 """
 import io
 import json
+import os
 import time
 from datetime import datetime
 from typing import List, Optional
@@ -27,15 +28,38 @@ app = FastAPI(
     version="2.0.0"
 )
 
-# CORS middleware - Restrict to frontend only for security
+# Bound memory and parsing work for user-supplied CSV imports.
+MAX_CSV_UPLOAD_BYTES = 10 * 1024 * 1024
+
+
+async def read_csv_upload(file: UploadFile) -> bytes:
+    """Read a CSV upload with a strict size cap before parsing it."""
+    if not (file.filename or "").lower().endswith(".csv"):
+        raise HTTPException(status_code=400, detail="File must be a CSV")
+
+    contents = await file.read(MAX_CSV_UPLOAD_BYTES + 1)
+    if len(contents) > MAX_CSV_UPLOAD_BYTES:
+        raise HTTPException(
+            status_code=413,
+            detail="CSV file must be 10 MB or smaller",
+        )
+    return contents
+
+# CORS origins must be explicit: Starlette's allow_origins does not
+# interpret wildcard subdomains such as https://*.vercel.app.
+default_origins = {
+    "http://localhost:3000",
+    "http://localhost:3001",
+    "https://ai-success-insights.barcai-tech.com",
+}
+configured_origins = {
+    origin.strip().rstrip("/")
+    for origin in os.getenv("CORS_ORIGINS", "").split(",")
+    if origin.strip() and origin.strip() != "*"
+}
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:3000",  # Next.js dev server
-        "http://localhost:3001",  # Alternative port
-        "https://*.vercel.app",   # Vercel preview deployments
-        "https://ai-success-insights.barcai-tech.com",  # Production custom domain
-    ],
+    allow_origins=sorted(default_origins | configured_origins),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -59,6 +83,11 @@ async def root():
         "buckets": "Green (≥75), Amber (50-74), Red (<50)"
     }
 
+@app.get("/health")
+async def health():
+    """Lightweight health endpoint used by the frontend API client."""
+    return {"status": "healthy", "version": app.version}
+
 
 # ==================== CSV INGESTION ====================
 
@@ -77,12 +106,9 @@ async def ingest_csv(
     - Commercial: expansion_oppty_dollar, renewal_risk
     - Daily metrics (optional): date, logins, events, feature_x_events, avg_session_min, errors, ticket_backlog
     """
-    if not file.filename.endswith('.csv'):
-        raise HTTPException(status_code=400, detail="File must be a CSV")
-    
     try:
-        # Read CSV
-        contents = await file.read()
+        # Enforce the upload limit before decoding or parsing user-controlled data.
+        contents = await read_csv_upload(file)
         df = pd.read_csv(io.StringIO(contents.decode('utf-8')))
         
         accounts_created = 0
@@ -235,6 +261,8 @@ async def ingest_csv(
             errors=errors
         )
     
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=400, detail=f"Error processing CSV: {str(e)}")
 
