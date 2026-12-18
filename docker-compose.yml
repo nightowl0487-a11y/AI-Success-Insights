@@ -35,6 +35,8 @@ services:
       - "3000:3000"
     environment:
       - NODE_ENV=production
+      # Required by Next.js server actions at runtime (not only during build).
+      - BACKEND_API_URL=http://backend:8000
     depends_on:
       backend:
         condition: service_healthy
