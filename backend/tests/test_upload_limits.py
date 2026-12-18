@@ -61,3 +61,15 @@ def test_csv_endpoint_preserves_payload_too_large_status():
 
     assert error.value.status_code == 413
     assert error.value.detail == "CSV file must be 10 MB or smaller"
+
+
+def test_mock_data_endpoint_is_disabled_by_default(monkeypatch):
+    from app import main
+
+    monkeypatch.setattr(main, "ENABLE_DEMO_DATA_ENDPOINT", False)
+
+    with pytest.raises(HTTPException) as error:
+        asyncio.run(main.generate_mock_data(db=None))
+
+    assert error.value.status_code == 404
+    assert error.value.detail == "Not found"
