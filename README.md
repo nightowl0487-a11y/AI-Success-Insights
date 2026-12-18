@@ -7,7 +7,7 @@ Upload customer data via CSV or generate mock data → get explainable health sc
 🔗 **[View on GitHub](https://github.com/barcai-tech/ai-success-insights)** | 📋 **[Security Documentation](./SECURITY_COMPLIANCE.md)**
 
 ---
-
+ 
 ## ⚠️ Demo Project Notice
 
 **This is a portfolio demonstration project:**
