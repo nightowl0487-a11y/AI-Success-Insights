@@ -53,3 +53,36 @@ jobs:
         run: docker build -t ai-success-insights-backend ./backend
       - name: Build frontend image
         run: docker build --build-arg BACKEND_API_URL=http://127.0.0.1:8000 -t ai-success-insights-frontend ./frontend
+
+  dependency-remediation-preview:
+    name: Preview patched Next.js and safe npm updates
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Install current lockfile
+        run: npm ci
+      - name: Upgrade Next.js to the patched 15.5 release and apply safe npm fixes
+        run: |
+          npm install next@15.5.31 --save-exact
+          npm audit fix || true
+      - name: Verify dependency update
+        run: |
+          npm audit --json > npm-audit.json || true
+          node -e "const report = require('./npm-audit.json'); console.log(JSON.stringify(report.metadata?.vulnerabilities || {}));"
+          npm run lint
+          npm run build
+      - name: Upload updated dependency manifests
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ai-success-insights-dependency-preview
+          path: |
+            frontend/package.json
+            frontend/package-lock.json
+          if-no-files-found: error
