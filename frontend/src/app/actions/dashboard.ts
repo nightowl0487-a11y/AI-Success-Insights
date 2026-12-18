@@ -8,7 +8,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import type { PortfolioMetrics, PortfolioInsight } from "@/models";
+import type { Account, PortfolioMetrics, PortfolioInsight } from "@/models";
 
 // ✅ Server-side only - never exposed to browser!
 const BACKEND_API_URL = process.env.BACKEND_API_URL || "http://localhost:8000";
@@ -110,7 +110,7 @@ export async function getAccounts(params?: {
     let page = Math.floor(requestedSkip / pageSize) + 1;
     const offsetInFirstPage = requestedSkip % pageSize;
     let total = 0;
-    const accounts: unknown[] = [];
+    const accounts: Account[] = [];
 
     while (accounts.length < requestedLimit) {
       const queryParams = new URLSearchParams({
