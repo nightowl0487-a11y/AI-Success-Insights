@@ -133,22 +133,31 @@ See SECURITY_COMPLIANCE.md for the project's security assessment and hardening p
 
 ## Quality checks
 
-Frontend scripts are defined in `frontend/package.json`:
+Backend dependencies are pinned in `backend/requirements.txt`; test dependencies are in `backend/requirements-dev.txt`.
+
+Run backend unit tests:
+
+    cd backend
+    pip install -r requirements-dev.txt
+    python -m pytest -q tests
+
+The current backend unit tests cover score normalization, high/low health-score boundaries, and deterministic playbook recommendations.
+
+Frontend checks:
 
     cd frontend
     npm ci
     npm run lint
     npm run build
 
-Backend dependencies are pinned in `backend/requirements.txt`. GitHub Actions compiles the backend modules, runs frontend lint/build checks, and builds both Docker images on pull requests. The backend currently has no automated pytest suite, so successful syntax and image builds do not replace API integration tests.
+GitHub Actions runs backend unit tests and syntax checks, frontend lint/build checks, and backend/frontend Docker image builds on pull requests. API-level integration and frontend end-to-end coverage remain future work.
 
 ## Roadmap
 
 - Add authentication, authorization, and account-level tenant isolation.
 - Add strict CSV schema validation, upload limits, and safer error reporting.
-- Add backend tests for scoring boundaries and ingestion edge cases.
-- Add frontend component and end-to-end tests.
-- Add backend API tests, frontend component/end-to-end tests, and TypeScript type-checking.
+- Expand backend tests to cover CSV ingestion, persistence, and API edge cases.
+- Add frontend component and end-to-end tests, plus TypeScript type-checking.
 - Add privacy-safe screenshots and a reproducible demo walkthrough.
 
 ## License
