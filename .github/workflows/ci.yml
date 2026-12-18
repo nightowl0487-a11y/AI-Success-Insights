@@ -69,7 +69,7 @@ jobs:
         run: npm ci
       - name: Upgrade Next.js to the patched 15.5 release and apply safe npm fixes
         run: |
-          npm install next@15.5.31 --save-exact
+          npm install next@15.5.31 eslint-config-next@15.5.31 --save-exact
           npm audit fix || true
       - name: Verify dependency update
         run: |
