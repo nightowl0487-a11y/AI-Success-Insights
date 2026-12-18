@@ -36,8 +36,8 @@ AI output depends on a configured provider key and should be reviewed by a human
     Browser
       |
       v
-    Next.js application
-      | Same-origin API proxy (Next.js rewrites)
+    Next.js application (App Router / Server Actions)
+      | Server-side request over the Compose network
       v
     FastAPI service
       ├── CSV ingestion and validation
@@ -49,7 +49,7 @@ AI output depends on a configured provider key and should be reviewed by a human
              v
          SQLModel database
 
-The browser calls the Next.js same-origin /api path; Next.js rewrites proxy requests to FastAPI. This avoids exposing the Docker-only backend hostname to the browser. The supplied Compose setup exposes the frontend on port 3000 and backend on port 8000.
+The main dashboard workflows use Next.js Server Actions to call FastAPI from the server, so the Docker-only backend hostname is not exposed to the browser. A same-origin /api rewrite is also configured for the shared API client. In Docker Compose, BACKEND_API_URL must be present both at build time (for the rewrite configuration) and at runtime (for Server Actions). The supplied Compose setup exposes the frontend on port 3000 and backend on port 8000.
 
 ## Repository layout
 
