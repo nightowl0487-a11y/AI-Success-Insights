@@ -269,14 +269,14 @@ export const api = {
     segment?: string;
     health_bucket?: string;
   }): Promise<{ accounts: Account[]; total: number }> {
-    const queryParams = new URLSearchParams();
-    if (params?.skip !== undefined)
-      queryParams.append("skip", params.skip.toString());
-    if (params?.limit !== undefined)
-      queryParams.append("limit", params.limit.toString());
-    if (params?.segment) queryParams.append("segment", params.segment);
-    if (params?.health_bucket)
-      queryParams.append("health_bucket", params.health_bucket);
+    const pageSize = Math.min(params?.limit ?? 50, 100);
+    const page = Math.floor((params?.skip ?? 0) / pageSize) + 1;
+    const queryParams = new URLSearchParams({
+      page: page.toString(),
+      page_size: pageSize.toString(),
+    });
+    if (params?.segment) queryParams.set("segment", params.segment);
+    if (params?.health_bucket) queryParams.set("bucket", params.health_bucket);
 
     return apiCall(`/accounts?${queryParams.toString()}`);
   },
@@ -332,7 +332,11 @@ export const api = {
 
   // Get recommended playbooks for an account
   async getRecommendedPlaybooks(accountId: number): Promise<Playbook[]> {
-    return apiCall(`/playbooks/recommend/${accountId}`);
+    const result = await apiCall<{ account_id: number | null; recommendations: Playbook[] }>(
+      `/actions/recommend?account_id=${encodeURIComponent(accountId)}`,
+      { method: "POST" }
+    );
+    return result.recommendations ?? [];
   },
 };
 
