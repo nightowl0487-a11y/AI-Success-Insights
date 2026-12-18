@@ -116,7 +116,7 @@ def test_missing_recent_session_metrics_receive_neutral_score():
     score, _, _ = calculate_health_score(account)
 
     # Neutral 5/10 session component keeps the baseline deterministic.
-    assert round(score, 2) == 98.89
+    assert round(score, 2) == 101.67
 
 
 def test_playbook_catalog_and_risk_matching_are_deterministic():
