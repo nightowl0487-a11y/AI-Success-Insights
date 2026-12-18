@@ -74,10 +74,12 @@ export async function getRecommendedPlaybooks(
     //   throw new Error("Unauthorized");
     // }
 
+    // FastAPI exposes recommendations as POST /actions/recommend?account_id=...
     const response = await fetch(
-      `${BACKEND_API_URL}/playbooks/recommend/${accountId}`,
+      `${BACKEND_API_URL}/actions/recommend?account_id=${encodeURIComponent(accountId)}`,
       {
-        next: { revalidate: 60 }, // Cache for 1 minute
+        method: "POST",
+        cache: "no-store",
       }
     );
 
@@ -87,7 +89,8 @@ export async function getRecommendedPlaybooks(
       );
     }
 
-    return await response.json();
+    const result = await response.json();
+    return Array.isArray(result.recommendations) ? result.recommendations : [];
   } catch (error) {
     console.error("Get recommended playbooks error:", error);
     throw error;
