@@ -1,6 +1,7 @@
 # Multi-stage build for production
+# Match the Node.js 22 runtime used by CI and required by the locked tar dependency.
 # Using slim instead of alpine to avoid CVE vulnerabilities
-FROM node:20-slim AS base
+FROM node:22-slim AS base
 
 # Install dependencies only when needed
 FROM base AS deps
