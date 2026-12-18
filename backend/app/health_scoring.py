@@ -292,7 +292,9 @@ def calculate_health_score(account: models.Account) -> Tuple[float, List[HealthF
     return final_score, top_factors, risk_label
 
 
-def save_health_snapshot(session, account: models.Account) -> models.HealthSnapshot:
+def save_health_snapshot(
+    session, account: models.Account, *, commit: bool = True
+) -> models.HealthSnapshot:
     """
     Calculate and save a health snapshot for an account.
     """
@@ -313,8 +315,11 @@ def save_health_snapshot(session, account: models.Account) -> models.HealthSnaps
     
     session.add(snapshot)
     session.add(account)
-    session.commit()
-    session.refresh(snapshot)
+    if commit:
+        session.commit()
+        session.refresh(snapshot)
+    else:
+        session.flush()
     
     return snapshot
 
