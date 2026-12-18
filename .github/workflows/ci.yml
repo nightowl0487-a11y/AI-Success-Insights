@@ -65,7 +65,7 @@ jobs:
         run: docker build --build-arg BACKEND_API_URL=http://127.0.0.1:8000 -t ai-success-insights-frontend ./frontend
 
   dependency-remediation-preview:
-    name: Preview patched Next.js and safe npm updates
+    name: Preview Next.js 16 security migration and safe npm updates
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     permissions:
@@ -82,9 +82,9 @@ jobs:
           node-version: "22"
       - name: Install current lockfile
         run: npm ci
-      - name: Upgrade Next.js to the patched 15.5 release and apply safe npm fixes
+      - name: Upgrade Next.js to the patched 16.5 release and apply safe npm fixes
         run: |
-          npm install next@15.5.31 eslint-config-next@15.5.31 --save-exact
+          npm install next@16.5.3 eslint-config-next@16.5.3 eslint@10.17.0 --save-exact
           npm audit fix || true
       - name: Verify dependency update
         env:
@@ -112,7 +112,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: ai-success-insights-dependency-preview
+          name: ai-success-insights-next16-preview
           path: |
             frontend/package.json
             frontend/package-lock.json
