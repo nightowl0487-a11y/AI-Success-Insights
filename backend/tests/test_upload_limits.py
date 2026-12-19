@@ -229,7 +229,7 @@ def test_existing_account_update_rolls_back_when_snapshot_fails(monkeypatch):
                 files={
                     "file": (
                         "accounts.csv",
-                        b"name,arr,segment,date,logins\\nAcme,2500,Enterprise,2026-01-02,9\\n",
+                        b"name,arr,segment,date,logins\nAcme,2500,Enterprise,2026-01-02,9\n",
                         "text/csv",
                     )
                 },
