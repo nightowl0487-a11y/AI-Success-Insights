@@ -83,7 +83,8 @@ jobs:
             exit 1
           fi
           docker compose exec -T backend test -s /app/data/ai_success_insights.db
-          docker compose restart backend
+          docker compose exec -T backend sh -c 'printf "%s" "compose-volume-persistence-check" > /app/data/.ci-volume-persistence'
+          docker compose up -d --force-recreate backend
           ready=0
           for attempt in $(seq 1 30); do
             if curl -fsS http://localhost:8000/ >/dev/null; then
@@ -94,3 +95,4 @@ jobs:
           done
           test "$ready" -eq 1
           docker compose exec -T backend test -s /app/data/ai_success_insights.db
+          docker compose exec -T backend sh -c 'test "$(cat /app/data/.ci-volume-persistence)" = "compose-volume-persistence-check"'
