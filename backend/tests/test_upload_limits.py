@@ -161,9 +161,9 @@ def test_csv_account_failure_does_not_block_later_accounts(monkeypatch):
                     "file": (
                         "accounts.csv",
                         (
-                            b"name,arr,segment,date,logins\\n"
-                            b"Broken,1000,SMB,2026-01-01,5\\n"
-                            b"Healthy,2000,Enterprise,2026-01-01,8\\n"
+                            b"name,arr,segment,date,logins\n"
+                            b"Broken,1000,SMB,2026-01-01,5\n"
+                            b"Healthy,2000,Enterprise,2026-01-01,8\n"
                         ),
                         "text/csv",
                     )
