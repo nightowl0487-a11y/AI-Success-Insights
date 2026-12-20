@@ -132,5 +132,7 @@ console.log("3. Refresh the page");
 console.log("4. Check that requests go to localhost:3001 (Next.js)");
 console.log("5. Verify NO requests go to localhost:8000 (FastAPI)");
 console.log("");
-console.log("✅ If all checks pass, your backend is secure!");
+console.log("ℹ️ These checks only verify selected frontend configuration and migration wiring.");
+console.log("ℹ️ Passing this script does NOT establish backend security, authentication, authorization, or tenant isolation.");
+console.log("ℹ️ Review SECURITY_COMPLIANCE.md and complete its production requirements before using real customer data.");
 console.log("");
