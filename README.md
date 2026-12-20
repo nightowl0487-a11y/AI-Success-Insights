@@ -166,3 +166,8 @@ GitHub Actions has completed the current PR checks successfully: backend syntax 
 ## License
 
 See LICENSE for the repository's license terms.
+
+
+## Demo data safety
+
+The destructive `/ingest/generate-mock` endpoint is disabled by default. It deletes all existing account, daily-metric, and health-snapshot records before generating sample data. To enable it for a disposable local database only, set both `ENABLE_DEMO_DATA_ENDPOINT=true` and `APP_ENV=development` (or `APP_ENV=local`). The endpoint remains disabled when `APP_ENV` is unset or set to a production value, even if the enable flag is accidentally present. Never enable it against a database containing real customer data. This endpoint is not an authenticated administrative operation; the environment guard is a safety barrier, not a substitute for authentication and authorization.
