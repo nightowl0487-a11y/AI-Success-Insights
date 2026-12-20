@@ -125,10 +125,14 @@ async def ingest_csv(
                 detail=f"CSV must contain columns: {', '.join(required_cols)}"
             )
         
-        # Process each unique account
+        # Process each unique account as one transaction so partial account
+        # updates cannot survive a later metrics/snapshot failure.
         for account_name in df['name'].unique():
             account_df = df[df['name'] == account_name]
             
+            account_created = False
+            account_updated = False
+            account_metrics_created = 0
             try:
                 # Get or create account
                 statement = select(models.Account).where(models.Account.name == account_name)
@@ -167,9 +171,8 @@ async def ingest_csv(
                         renewal_risk=models.RenewalRiskEnum(first_row['renewal_risk']) if pd.notna(first_row.get('renewal_risk')) else None,
                     )
                     db.add(account)
-                    db.commit()
-                    db.refresh(account)
-                    accounts_created += 1
+                    db.flush()
+                    account_created = True
                 else:
                     # Update existing account
                     account.arr = float(first_row['arr'])
@@ -215,9 +218,7 @@ async def ingest_csv(
                     
                     account.updated_at = datetime.utcnow()
                     db.add(account)
-                    db.commit()
-                    db.refresh(account)
-                    accounts_updated += 1
+                    account_updated = True
                 
                 # Process daily metrics if present
                 if 'date' in df.columns:
@@ -244,12 +245,19 @@ async def ingest_csv(
                                     ticket_backlog=int(row.get('ticket_backlog', 0)),
                                 )
                                 db.add(metric)
-                                metrics_created += 1
+                                account_metrics_created += 1
                 
                 # Calculate health score and create snapshot
-                health_scoring.save_health_snapshot(db, account)
+                health_scoring.save_health_snapshot(db, account, commit=False)
+                db.commit()
+                if account_created:
+                    accounts_created += 1
+                elif account_updated:
+                    accounts_updated += 1
+                metrics_created += account_metrics_created
                 
             except Exception as e:
+                db.rollback()
                 errors.append(f"Error processing account {account_name}: {str(e)}")
         
         db.commit()
