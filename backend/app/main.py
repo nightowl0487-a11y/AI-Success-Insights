@@ -33,6 +33,12 @@ MAX_CSV_UPLOAD_BYTES = 10 * 1024 * 1024
 ENABLE_DEMO_DATA_ENDPOINT = os.getenv("ENABLE_DEMO_DATA_ENDPOINT", "false").strip().lower() == "true"
 
 
+def demo_data_endpoint_enabled() -> bool:
+    """Allow destructive sample-data reset only when explicitly enabled locally."""
+    app_env = os.getenv("APP_ENV", "production").strip().lower()
+    return ENABLE_DEMO_DATA_ENDPOINT and app_env in {"development", "local"}
+
+
 async def read_csv_upload(file: UploadFile) -> bytes:
     """Read a CSV upload with a strict size cap before parsing it."""
     if not (file.filename or "").lower().endswith(".csv"):
@@ -285,7 +291,7 @@ async def generate_mock_data(
     Generate random mock account data for testing and demos.
     Clears all existing data and creates fresh sample accounts with health metrics and daily data.
     """
-    if not ENABLE_DEMO_DATA_ENDPOINT:
+    if not demo_data_endpoint_enabled():
         raise HTTPException(status_code=404, detail="Not found")
 
     import random

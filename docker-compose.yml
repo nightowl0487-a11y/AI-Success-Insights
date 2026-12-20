@@ -10,6 +10,9 @@ services:
     environment:
       - DATABASE_URL=sqlite:///./data/ai_success_insights.db
       - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      # Destructive demo reset stays off unless both values are explicitly set locally.
+      - APP_ENV=${APP_ENV:-production}
+      - ENABLE_DEMO_DATA_ENDPOINT=${ENABLE_DEMO_DATA_ENDPOINT:-false}
     volumes:
       - backend-data:/app/data
     restart: unless-stopped

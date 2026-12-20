@@ -253,3 +253,27 @@ def test_existing_account_update_rolls_back_when_snapshot_fails(monkeypatch):
     finally:
         main.app.dependency_overrides.pop(get_db, None)
         test_engine.dispose()
+
+
+def test_mock_data_endpoint_stays_disabled_in_production_even_when_flag_is_set(monkeypatch):
+    from app import main
+
+    monkeypatch.setattr(main, "ENABLE_DEMO_DATA_ENDPOINT", True)
+    monkeypatch.setenv("APP_ENV", "production")
+
+    with pytest.raises(HTTPException) as error:
+        asyncio.run(main.generate_mock_data(db=None))
+
+    assert error.value.status_code == 404
+    assert error.value.detail == "Not found"
+
+
+def test_mock_data_endpoint_requires_explicit_local_environment(monkeypatch):
+    from app import main
+
+    monkeypatch.setattr(main, "ENABLE_DEMO_DATA_ENDPOINT", True)
+    monkeypatch.setenv("APP_ENV", "development")
+    assert main.demo_data_endpoint_enabled()
+
+    monkeypatch.setenv("APP_ENV", "production")
+    assert not main.demo_data_endpoint_enabled()
