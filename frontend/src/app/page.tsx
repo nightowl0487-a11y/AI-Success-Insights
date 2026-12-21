@@ -27,19 +27,19 @@ export default function Home() {
           <div className="text-center space-y-6 max-w-4xl mx-auto">
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-brand-100 dark:bg-brand-900/30 text-brand-700 dark:text-brand-300 text-sm font-medium">
               <Sparkles className="h-4 w-4" />
-              2-Day Production Build
+              Portfolio Demonstration
             </div>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight">
               AI Success Insights Dashboard
             </h1>
             <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-              A production-grade customer success platform built in 2 days,
-              demonstrating transparent health scoring, AI-powered insights with
-              GPT-5, and comprehensive OWASP LLM security compliance (A- grade).
-              Upload CSVs of usage, NPS, and support data to see portfolio
-              health, at-risk segments, and recommended plays. Deployed on AWS
-              Lambda + Vercel with extensive security hardening and
-              observability.
+              A portfolio demonstration of customer success analytics, featuring
+              transparent health scoring and optional AI-assisted insights.
+              Upload synthetic or non-sensitive sample CSV data to explore
+              portfolio health, at-risk segments, and recommended plays.
+              Authentication, authorization, and tenant isolation are not
+              implemented; this application is not ready for confidential
+              customer data or production multi-tenant use.
             </p>
             <div className="flex flex-wrap justify-center gap-4 pt-4">
               <Button asChild size="lg" className="gap-2">
