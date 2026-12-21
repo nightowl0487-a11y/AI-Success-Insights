@@ -59,3 +59,10 @@ The GitHub Actions workflow runs backend syntax/unit checks, frontend lint/build
 ## Safe use
 
 Use synthetic or non-sensitive sample data only. Treat the running application as a shared demonstration environment until the production work above is completed and independently verified.
+
+
+## AI input trust and diagnostic logging
+
+Account names, regions, risk-factor labels, imported portfolio values, and other text derived from CSV or stored records are untrusted input when included in AI prompts. The application-level system instructions now explicitly tell the model to treat these values as data rather than instructions. This is a defense-in-depth prompt measure only; it does not reliably prevent prompt injection or replace authorization, input validation, output validation, or human review.
+
+AI prompt text, model responses, and failed model output are intentionally not written to application debug logs because they can contain imported business or customer information. Operators should still review hosting-provider request logs, exception reporting, tracing, and third-party AI-provider retention settings before using any non-synthetic data. This code change does not establish a data-retention guarantee or prove that all infrastructure logs are free of sensitive data.
