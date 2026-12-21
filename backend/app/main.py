@@ -52,6 +52,24 @@ async def read_csv_upload(file: UploadFile) -> bytes:
         )
     return contents
 
+
+def parse_csv_bool(value, default: bool = False) -> bool:
+    """Parse common CSV boolean values without treating non-empty strings as true."""
+    if pd.isna(value):
+        return default
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)) and value in (0, 1):
+        return bool(value)
+
+    normalized = str(value).strip().lower()
+    if normalized in {"true", "1", "yes", "y"}:
+        return True
+    if normalized in {"false", "0", "no", "n"}:
+        return False
+    raise ValueError("onboarding_phase must be a boolean value (true/false, yes/no, or 1/0)")
+
+
 # CORS origins must be explicit: Starlette's allow_origins does not
 # interpret wildcard subdomains such as https://*.vercel.app.
 default_origins = {
@@ -170,7 +188,7 @@ async def ingest_csv(
                         sla_breaches_90d=int(first_row.get('sla_breaches_90d', 0)),
                         nps=float(first_row['nps']) if pd.notna(first_row.get('nps')) else None,
                         qbr_last_date=pd.to_datetime(first_row['qbr_last_date']).date() if pd.notna(first_row.get('qbr_last_date')) else None,
-                        onboarding_phase=bool(first_row.get('onboarding_phase', False)),
+                        onboarding_phase=parse_csv_bool(first_row.get('onboarding_phase', False)),
                         
                         # Commercial
                         expansion_oppty_dollar=float(first_row.get('expansion_oppty_dollar', 0)),
@@ -214,8 +232,8 @@ async def ingest_csv(
                         account.nps = float(first_row['nps'])
                     if pd.notna(first_row.get('qbr_last_date')):
                         account.qbr_last_date = pd.to_datetime(first_row['qbr_last_date']).date()
-                    if 'onboarding_phase' in first_row:
-                        account.onboarding_phase = bool(first_row.get('onboarding_phase', False))
+                    if pd.notna(first_row.get('onboarding_phase')):
+                        account.onboarding_phase = parse_csv_bool(first_row['onboarding_phase'])
                     
                     if 'expansion_oppty_dollar' in first_row:
                         account.expansion_oppty_dollar = float(first_row.get('expansion_oppty_dollar', 0))

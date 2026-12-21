@@ -277,3 +277,41 @@ def test_mock_data_endpoint_requires_explicit_local_environment(monkeypatch):
 
     monkeypatch.setenv("APP_ENV", "production")
     assert not main.demo_data_endpoint_enabled()
+
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        ("True", True),
+        ("False", False),
+        (" true ", True),
+        (" false ", False),
+        ("yes", True),
+        ("no", False),
+        ("1", True),
+        ("0", False),
+        (True, True),
+        (False, False),
+        (1, True),
+        (0, False),
+    ],
+)
+def test_csv_boolean_parser_handles_explicit_values(value, expected):
+    from app.main import parse_csv_bool
+
+    assert parse_csv_bool(value) is expected
+
+
+@pytest.mark.parametrize("value", [None, float("nan")])
+def test_csv_boolean_parser_uses_default_for_blank_values(value):
+    from app.main import parse_csv_bool
+
+    assert parse_csv_bool(value) is False
+
+
+def test_csv_boolean_parser_rejects_ambiguous_values():
+    from app.main import parse_csv_bool
+
+    with pytest.raises(ValueError, match="onboarding_phase must be a boolean"):
+        parse_csv_bool("sometimes")
