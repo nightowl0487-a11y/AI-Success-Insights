@@ -225,7 +225,7 @@ IMPORTANT: Return ONLY valid JSON without any markdown formatting, code blocks, 
                 generated_at=datetime.utcnow()
             )
         except Exception as e:
-            self.logger.error(f"AI generation error: {e}")
+            self.logger.error("AI generation failed; using mock insight.")
             return self._generate_mock_portfolio_insight(portfolio_data)
     
     async def generate_account_insight(
@@ -322,7 +322,7 @@ IMPORTANT: Return ONLY valid JSON without any markdown formatting, code blocks, 
                 generated_at=datetime.utcnow()
             )
         except Exception as e:
-            self.logger.error(f"AI generation error: {e}")
+            self.logger.error("AI generation failed; using mock insight.")
             return self._generate_mock_account_insight(account, risk_factors, latest_metrics)
 
 
