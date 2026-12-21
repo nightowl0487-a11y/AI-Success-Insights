@@ -62,7 +62,7 @@ class AIInsightsService:
         match = re.search(json_block_pattern, content, re.DOTALL)
         if match:
             json_str = match.group(1).strip()
-            self.logger.debug(f"Extracted JSON from markdown block: {json_str[:100]}...")
+            # Do not log parsed model output, even as a truncated sample.
             return json.loads(json_str)
         
         # Pattern 2: Just grab content between first { and last }
@@ -70,7 +70,7 @@ class AIInsightsService:
         last_brace = content.rfind('}')
         if first_brace != -1 and last_brace != -1 and last_brace > first_brace:
             json_str = content[first_brace:last_brace + 1]
-            self.logger.debug(f"Extracted JSON by finding braces: {json_str[:100]}...")
+            # Do not log parsed model output, even as a truncated sample.
             return json.loads(json_str)
         
         raise ValueError("Could not extract valid JSON from response")
