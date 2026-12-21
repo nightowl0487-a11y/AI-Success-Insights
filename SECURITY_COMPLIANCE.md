@@ -59,3 +59,17 @@ The GitHub Actions workflow runs backend syntax/unit checks, frontend lint/build
 ## Safe use
 
 Use synthetic or non-sensitive sample data only. Treat the running application as a shared demonstration environment until the production work above is completed and independently verified.
+
+## Database schema lifecycle (verified repository behavior)
+
+The current backend startup path calls `SQLModel.metadata.create_all(engine)`. The repository does not contain an Alembic configuration, versioned migration scripts, or a migration history table. This creates missing tables for a fresh database; it is not a versioned schema migration system and should not be treated as a mechanism for safely upgrading an existing production database when models change.
+
+Before any production deployment that changes the schema:
+
+1. Introduce a versioned migration system and commit reviewed migration scripts.
+2. Test both a fresh database install and an upgrade from a copy of the previous schema with representative data.
+3. Define and test any data backfill, uniqueness, foreign-key, and index changes; do not silently discard or arbitrarily select legacy records.
+4. Take a verified backup and test restoration before applying production migrations.
+5. Run migrations as an explicit release step with a documented rollback or forward-fix plan, rather than assuming application startup will migrate existing tables.
+
+No production database migration or backup/restore test has been performed as part of this repository review.
